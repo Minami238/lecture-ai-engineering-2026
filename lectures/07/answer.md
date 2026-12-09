@@ -78,10 +78,48 @@
 <!-- 基礎・実装・発展1・発展2の順に進め、できたところまで書いて提出します。 -->
 
 - どこまで進んだか：基礎 / 実装 / 発展1 / 発展2
-- やったこと：
-- 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
-- AI ツールを使った箇所と、自分で確かめた範囲：
-- 気づき・疑問：
+- やったこと：  
+以下を実施した  
+・基礎のSTEP1〜STEP5を実施  
+・AWS上にアプリの初回デプロイを実施
+・公開URLにアクセスし、ログイン前後のアクセス結果を確認
+・質問を送信し、回答が返ることを確認
+・ログを確認し、リクエストが記録されていることを確認
+・月額費用を想定利用量に基づいて試算
+- 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：  
+■動作  
+時刻：2026-12-09T13:36:13.034Z　使ったモデル：us.amazon.nova-lite-v1:0　トークン数：337(input：12 output：325)　実行時間：Duration 4657.27 ms / Billed Duration：4974ms  
+■公開範囲  
+URL：知っていれば誰でもアクセス可能  
+API：有効な認証情報を持つユーザーのみ利用可能  
+サインアップ：利用者による新規ユーザー登録は不可、管理者によるユーザー登録のみ可能  
+ログインしないと何ができないか：APIの呼び出し時に401（認証エラー）が返るため、チャットボットへの質問の送信や回答の取得は出来ない  
+■構成  
+| 役割 | AWS のサービス | 「演習で作るアプリ」の表の役割が、どのリソースにあたるか |
+|---|---|---|
+| 画面の配信（CDN） | Amazon CloudFront | aws_cloudfront_distribution.website、aws_cloudfront_origin_access_control.website、data.aws_cloudfront_cache_policy.caching_optimized、data.aws_cloudfront_response_headers_policy.security_headers |
+| 画面ファイルの保存 | Amazon S3 | aws_s3_bucket.website、aws_s3_bucket_public_access_block.website、aws_s3_bucket_cors_configuration.website、data.aws_iam_policy_document.website_bucket、aws_s3_bucket_policy.website、aws_s3_object.frontend["assets/index-CcxwEGk7.css"]、aws_s3_object.frontend["assets/index-Y9S7VBKr.js"]、aws_s3_object.index_html、aws_s3_object.config_js |
+| 利用者の認証 | Amazon Cognito | aws_cognito_user_pool.chatbot、aws_cognito_user.allowed[0]、aws_cognito_user_pool_client.chatbot |
+| API の入口 | Amazon API Gateway | aws_api_gateway_rest_api.chatbot、aws_api_gateway_resource.chat、aws_api_gateway_authorizer.cognito、aws_api_gateway_method.chat_post、aws_api_gateway_integration.chat_post、aws_api_gateway_method.options["chat"]、aws_api_gateway_method.options["root"]、aws_api_gateway_integration.options["chat"]、aws_api_gateway_integration.options["root"]、aws_api_gateway_method_response.options["chat"]、aws_api_gateway_method_response.options["root"]、aws_api_gateway_integration_response.options["chat"]、aws_api_gateway_integration_response.options["root"]、aws_api_gateway_gateway_response.cors["DEFAULT_4XX"]、aws_api_gateway_gateway_response.cors["DEFAULT_5XX"]、aws_api_gateway_deployment.chatbot、aws_api_gateway_stage.prod、aws_lambda_permission.api_gateway |
+| アプリの処理 | AWS Lambda（Python） | aws_lambda_function.chat、aws_iam_role.chat_lambda、data.aws_iam_policy_document.lambda_assume_role、data.archive_file.chat_lambda、data.aws_caller_identity.current、data.aws_region.current |
+| 回答の生成 | Amazon Bedrock（Amazon Nova Lite） | data.aws_iam_policy_document.chat_lambda_bedrock、aws_iam_role_policy.chat_lambda_bedrock |
+| ログ | Amazon CloudWatch Logs | aws_cloudwatch_log_group.chat_lambda、aws_iam_role_policy_attachment.chat_lambda_basic |
+■月額試算 
+USD 1.1808  
+【前提】  
+利用者：50 人 / 1 日あたりの利用回数：10 回 × 30日 = 300 回  
+使用モデル：us.amazon.nova-lite-v1:0(input：USD 0.06 oupput：USD 0.24) / トークン数：337(input：12 output：325)  
+推論の金額 = 50人 × 300 回 × (12 × 0.06 ＋ 325 × 0.24) ÷ 1,000,000  
+- AI ツールを使った箇所と、自分で確かめた範囲：  
+AI ツールを使った箇所：公開範囲の整理、リソースの分類の整理、月額試算の計算結果の確認  
+自分で確かめた範囲：チャットボットの動作確認、ログの確認と公開範囲、リソースの分類以外の結果の整理、Terraformの定義ファイルの確認
+- 気づき・疑問：  
+月額の試算をした結果、想像以上に金額が低いと感じた。  
+今回は演習時に試した簡単な質問で試算したが、実際に開発をする場合は他にも金額が発生する部分があるように思う。  
+サービス利用料等の固定の金額は分かりやすいが、利用者によって大きく異なる利用頻度や質問内容は、実際の現場でどのように予想して試算しているのか疑問をもった。  
+また各役割に対して、複数のリソースがあったことが印象に残った。  
+リソースの一覧だけでは具体的な役割を判断することが難しく、定義されているファイルを確認した。  
+定義ファイルの読み解き方や出力されたログの見方など、設定内容を把握するために何を確認すれば良いのか理解する必要があることを知った。  
 
 ### 実装 の記録
 
