@@ -4,23 +4,74 @@
 
 <!-- アカウント ID・メールアドレス・トークン・パスワード・画面の URL は書かないでください。`aws sts get-caller-identity` の `Arn` にはメールアドレスが含まれるので貼りません。plan は、problem.md の STEP 3 の手順 5 のコマンド（`terraform show -no-color day7.tfplan | sed ...`）の結果から貼ります。終わらなかった STEP は、空欄のままでかまいません。 -->
 
-- STEP 3 の plan の最後の行：
+- STEP 3 の plan の最後の行：Plan: 36 to add, 0 to change, 0 to destroy.
 - STEP 3 の plan のうち、`aws_lambda_function.chat` のブロック（`# aws_lambda_function.chat will be created` の行から、対応する `}` まで）：
 
 ```text
+  # aws_lambda_function.chat will be created
+  + resource "aws_lambda_function" "chat" {
+      + architectures                  = (known after apply)
+      + arn                            = (known after apply)
+      + code_sha256                    = (known after apply)
+      + filename                       = "./.build/chat_lambda.zip"
+      + function_name                  = "simplechat-chat"
+      + handler                        = "index.lambda_handler"
+      + id                             = (known after apply)
+      + invoke_arn                     = (known after apply)
+      + last_modified                  = (known after apply)
+      + memory_size                    = 128
+      + package_type                   = "Zip"
+      + publish                        = false
+      + qualified_arn                  = (known after apply)
+      + qualified_invoke_arn           = (known after apply)
+      + region                         = "us-east-1"
+      + reserved_concurrent_executions = -1
+      + response_streaming_invoke_arn  = (known after apply)
+      + role                           = (known after apply)
+      + runtime                        = "python3.14"
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      + skip_destroy                   = false
+      + source_code_hash               = "97za2F2JQ5p2DkQFhVZZKgsRebHPG5rElraaqnXIPoM="
+      + source_code_size               = (known after apply)
+      + tags_all                       = {
+          + "Environment" = "Dev"
+          + "ManagedBy"   = "Terraform"
+          + "Project"     = "simplechat"
+        }
+      + timeout                        = 30
+      + version                        = (known after apply)
 
+      + environment {
+          + variables = {
+              + "MODEL_ID"                = "us.amazon.nova-lite-v1:0"
+              + "SHARED_BEDROCK_ROLE_ARN" = "arn:aws:iam::<ACCOUNT_ID>:role/simplechat-shared-bedrock"
+            }
+        }
+
+      + ephemeral_storage (known after apply)
+
+      + logging_config (known after apply)
+
+      + tracing_config (known after apply)
+    }
 ```
 
-- STEP 4 の apply の最後の行：
-- STEP 4 の `cloudfront_distribution_id`：
-- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：
+- STEP 4 の apply の最後の行：Apply complete! Resources: 36 added, 0 changed, 0 destroyed.
+- STEP 4 の `cloudfront_distribution_id`："EXO8HPQI67FFP"
+- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：HTTP/2 401
 - STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
 
 ```text
-
+2026-12-09T13:36:13.034000+00:00 2026/12/09/[$LATEST]4051ffd8093e4ddabc14e1fb86e5a487 Using model: us.amazon.nova-lite-v1:0
+2026-12-09T13:36:15.995000+00:00 2026/12/09/[$LATEST]4051ffd8093e4ddabc14e1fb86e5a487 Bedrock response: {"output": {"message": {"content": [{"text": "このチャットロボットは、多岐にわたるタスクを支援できるように設計されています。以下に主な機能を挙げます：\n\n1. **情報提供**: 多様なトピックに関する質問に回答し、信頼できる情報を提供します。\n\n2. **テキスト生成**: エッセイ、物語、詩、技術文書などのテキストを作成します。\n\n3. **翻訳**: 多言語でのコミュニケーションをサポートし、テキストを翻訳します。\n\n4. **学習支援**: 数学、科学、歴史、言語学習などの学問的質問に答え、理解を深めます。\n\n5. **プログラミングのヘルプ**: コーディングの質問や問題解決のヒントを提供します。\n\n6. **アドバイス**: 日常生活、キャリア、健康、心理学などの分野でアドバイスを提供します。\n\n7. **クリエイティブな活動**: アイデア出し、脚本作成、デザインコンセプトなどの創造的なプロセスを支援します。\n\n8. **エンターテイメント**: ジョーク、トリビア、映画や本の推薦など、楽しい情報を提供します。\n\n9. **言語学習**: 会話練習や語彙拡大のための会話をサポートします。\n\nこれらの機能により、ユーザーのニーズに合わせて柔軟に対応できるようになっています。具体的な質問やタスクがあれば、いつでもお尋ねください！"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 12, "outputTokens": 325, "totalTokens": 337, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-09T13:36:16.015000+00:00 2026/12/09/[$LATEST]4051ffd8093e4ddabc14e1fb86e5a487 REPORT RequestId: 9484a6b3-97f8-473f-9c8c-48ef809c9d95    Duration: 4657.27 ms    Billed Duration: 4974 ms       Memory Size: 128 MB     Max Memory Used: 90 MB  Init Duration: 316.62 ms
 ```
 
-- 気づき・疑問：
+- 気づき・疑問：  
+外部のサービスであるAWSを使用するのは難しいと思っていたが、手順に沿って実施することで比較的簡単に設定出来ることを知った。  
+また認証やセキュリティなどの設定についても、想像以上に容易に実施することが出来た。  
+演習で使用したコマンドで設定内容を確認することは出来るが、正しく設定出来るかの判定をするには出力結果のどこを確認すれば良いかを理解する必要があると感じた。
 
 ## 宿題
 
